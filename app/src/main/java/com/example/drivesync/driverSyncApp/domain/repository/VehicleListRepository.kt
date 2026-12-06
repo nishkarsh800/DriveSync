@@ -4,7 +4,7 @@ import com.example.drivesync.driverSyncApp.domain.model.VehicleListModel
 
 interface VehicleListRepository {
 
-    suspend fun getVehicleList(): List<VehicleListModel>
+    suspend fun getVehicleList(forceRefresh: Boolean = false): List<VehicleListModel>
 
-    suspend fun getVehicleById(id: String): VehicleListModel
+    suspend fun getVehicleById(id: String, forceRefresh: Boolean = false): VehicleListModel
 }

@@ -41,12 +41,12 @@ class VehicleDetailsViewModel @Inject constructor(
     }
 
     /** Used by the refresh button, pull-to-refresh and the error screen's retry. */
-    fun refresh() = getVehicleById(vehicleId)
+    fun refresh() = getVehicleById(vehicleId, forceRefresh = true)
 
-    private fun getVehicleById(id: String) {
+    private fun getVehicleById(id: String, forceRefresh: Boolean = false) {
         fetchJob?.cancel()
         fetchJob = viewModelScope.launch {
-            getVehicleByIdUseCase(id).collectLatest { state ->
+            getVehicleByIdUseCase(id, forceRefresh).collectLatest { state ->
                 // Keep the vehicle already on screen while refreshing or after a failed refresh.
                 val current = _uiState.value.data
                 _uiState.value = when (state) {

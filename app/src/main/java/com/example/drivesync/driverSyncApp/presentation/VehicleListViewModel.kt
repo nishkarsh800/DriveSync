@@ -30,11 +30,11 @@ class VehicleListViewModel @Inject constructor(
         getVehicles()
     }
 
-    fun retry() = getVehicles()
+    fun retry() = getVehicles(forceRefresh = true)
 
-    private fun getVehicles() {
+    private fun getVehicles(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            getVehiclesUseCase().collectLatest { state ->
+            getVehiclesUseCase(forceRefresh).collectLatest { state ->
                 _uiState.value = state
             }
         }

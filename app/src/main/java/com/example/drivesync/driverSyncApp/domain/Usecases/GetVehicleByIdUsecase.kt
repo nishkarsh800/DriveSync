@@ -12,12 +12,12 @@ class GetVehicleByIdUseCase @Inject constructor(
     private val repository: VehicleListRepository
 ) {
 
-    operator fun invoke(id: String): Flow<UiState<VehicleListModel>> = flow {
+    operator fun invoke(id: String, forceRefresh: Boolean = false): Flow<UiState<VehicleListModel>> = flow {
 
         emit(UiState.Loading<VehicleListModel>())
 
         try {
-            val vehicle = repository.getVehicleById(id)
+            val vehicle = repository.getVehicleById(id, forceRefresh)
 
             emit(UiState.Success(vehicle))
 
