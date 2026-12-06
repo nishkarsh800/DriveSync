@@ -1,3 +1,35 @@
 <resources>
     <string name="app_name">DriveSync</string>
+
+    <!-- Dashboard header -->
+    <string name="dashboard_overline">Fleet overview</string>
+    <string name="dashboard_title">My vehicles</string>
+    <plurals name="dashboard_vehicle_count">
+        <item quantity="one">%d vehicle</item>
+        <item quantity="other">%d vehicles</item>
+    </plurals>
+    <string name="dashboard_online_count">%d online</string>
+    <string name="dashboard_summary">%1$s · %2$s</string>
+
+    <!-- Vehicle card -->
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="label_battery">Battery</string>
+    <string name="label_range">Range</string>
+    <string name="unit_percent" formatted="false">%</string>
+    <string name="unit_km">km</string>
+    <string name="image_unavailable">Image unavailable</string>
+
+    <!-- Accessibility -->
+    <string name="cd_battery_level">Battery level %d percent</string>
+    <string name="cd_range">Estimated range %d kilometres</string>
+    <string name="cd_vehicle_image">Photo of %s</string>
+    <string name="cd_loading">Loading vehicles</string>
+
+    <!-- Error / empty states -->
+    <string name="error_title">Couldn\'t load vehicles</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="action_retry">Try again</string>
+    <string name="empty_title">No vehicles yet</string>
+    <string name="empty_message">Vehicles linked to your account will appear here.</string>
 </resources>
