@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.drivesync.driverSyncApp.presentation.dashboard.VehicleDashboardScreen
+import com.example.drivesync.driverSyncApp.presentation.navigation.DriveSyncNavHost
 import com.example.drivesync.ui.theme.DriveSyncTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DriveSyncTheme {
-                VehicleDashboardScreen()
+                DriveSyncNavHost()
             }
         }
     }

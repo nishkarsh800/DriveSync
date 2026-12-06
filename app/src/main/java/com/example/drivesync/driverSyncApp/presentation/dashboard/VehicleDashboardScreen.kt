@@ -65,6 +65,7 @@ private const val SKELETON_CARD_COUNT = 4
  */
 @Composable
 fun VehicleDashboardScreen(
+    onVehicleClick: (vehicleId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VehicleListViewModel = hiltViewModel(),
 ) {
@@ -73,6 +74,7 @@ fun VehicleDashboardScreen(
     VehicleDashboardContent(
         uiState = uiState,
         onRetry = viewModel::retry,
+        onVehicleClick = onVehicleClick,
         modifier = modifier,
     )
 }
@@ -85,6 +87,7 @@ fun VehicleDashboardScreen(
 fun VehicleDashboardContent(
     uiState: UiState<List<VehicleListModel>>,
     onRetry: () -> Unit,
+    onVehicleClick: (vehicleId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -110,7 +113,11 @@ fun VehicleDashboardContent(
                     if (vehicles.isEmpty()) {
                         MessageDashboard(contentPadding = innerPadding) { DashboardEmpty() }
                     } else {
-                        VehicleGrid(vehicles = vehicles, contentPadding = innerPadding)
+                        VehicleGrid(
+                            vehicles = vehicles,
+                            contentPadding = innerPadding,
+                            onVehicleClick = onVehicleClick,
+                        )
                     }
                 }
             }
@@ -125,6 +132,7 @@ fun VehicleDashboardContent(
 private fun VehicleGrid(
     vehicles: List<VehicleListModel>,
     contentPadding: PaddingValues,
+    onVehicleClick: (vehicleId: String) -> Unit,
 ) {
     val onlineCount = remember(vehicles) { vehicles.count { it.isOnline } }
 
@@ -141,7 +149,7 @@ private fun VehicleGrid(
         },
     ) {
         items(items = vehicles, key = { it.id }) { vehicle ->
-            VehicleCard(vehicle = vehicle)
+            VehicleCard(vehicle = vehicle, onClick = { onVehicleClick(vehicle.id) })
         }
     }
 }
@@ -281,31 +289,31 @@ private val PreviewVehicles = listOf(
 @Preview(name = "Success – dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DashboardSuccessPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}) }
 }
 
 @Preview(name = "Tablet", showBackground = true, device = "spec:width=1280dp,height=800dp,dpi=240")
 @Composable
 private fun DashboardTabletPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}) }
 }
 
 @Preview(name = "Loading", showBackground = true)
 @Composable
 private fun DashboardLoadingPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Loading(), onRetry = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Loading(), onRetry = {}, onVehicleClick = {}) }
 }
 
 @Preview(name = "Error", showBackground = true)
 @Composable
 private fun DashboardErrorPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Error("Couldn't reach server"), onRetry = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Error("Couldn't reach server"), onRetry = {}, onVehicleClick = {}) }
 }
 
 @Preview(name = "Empty", showBackground = true)
 @Composable
 private fun DashboardEmptyPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(emptyList()), onRetry = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(emptyList()), onRetry = {}, onVehicleClick = {}) }
 }
 
 // endregion

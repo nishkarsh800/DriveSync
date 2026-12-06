@@ -32,4 +32,20 @@
     <string name="action_retry">Try again</string>
     <string name="empty_title">No vehicles yet</string>
     <string name="empty_message">Vehicles linked to your account will appear here.</string>
+
+    <!-- Vehicle details -->
+    <string name="label_speed">Speed</string>
+    <string name="label_odometer">Odometer</string>
+    <string name="label_est_range">Estimated range</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="value_with_km">%d km</string>
+    <string name="battery_status_high">Good charge</string>
+    <string name="battery_status_medium">Moderate charge</string>
+    <string name="battery_status_low">Low battery · charge soon</string>
+    <string name="last_updated">Last updated %s</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="refresh_failed">Couldn\'t refresh. %s</string>
+    <string name="cd_loading_vehicle">Loading vehicle details</string>
+    <string name="cd_battery_overview">Battery %1$d percent, estimated range %2$d kilometres. %3$s</string>
 </resources>

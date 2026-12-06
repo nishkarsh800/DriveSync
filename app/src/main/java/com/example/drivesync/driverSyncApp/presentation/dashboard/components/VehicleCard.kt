@@ -35,9 +35,11 @@ internal const val VEHICLE_IMAGE_ASPECT_RATIO = 16f / 9f
 @Composable
 fun VehicleCard(
     vehicle: VehicleListModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
+        onClick = onClick,
         modifier = modifier,
         shape = VehicleCardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

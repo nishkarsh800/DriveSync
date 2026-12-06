@@ -16,4 +16,8 @@ class VehicleListRepositoryImpl @Inject constructor(
             dto.toVehicle()
         }
     }
+
+    override suspend fun getVehicleById(id: String): VehicleListModel {
+        return apiService.getVehicleById(id).toVehicle()
+    }
 }
