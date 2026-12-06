@@ -6,6 +6,7 @@ import com.example.drivesync.driverSyncApp.data.cache.AppDatabase
 import com.example.drivesync.driverSyncApp.data.remote.VehicleAPI
 import com.example.drivesync.driverSyncApp.data.repository.VehicleListRepositoryImpl
 import com.example.drivesync.driverSyncApp.domain.repository.VehicleListRepository
+import com.google.firebase.auth.FirebaseAuth
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,6 +17,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
 
     @Provides
     @Singleton

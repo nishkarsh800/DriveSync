@@ -48,4 +48,23 @@
     <string name="refresh_failed">Couldn\'t refresh. %s</string>
     <string name="cd_loading_vehicle">Loading vehicle details</string>
     <string name="cd_battery_overview">Battery %1$d percent, estimated range %2$d kilometres. %3$s</string>
+
+    <!-- Authentication -->
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to see your vehicles</string>
+    <string name="login_button">Log in</string>
+    <string name="login_switch_to_signup">Don\'t have an account? Sign up</string>
+    <string name="signup_title">Create your account</string>
+    <string name="signup_subtitle">Sign up to start tracking your vehicles</string>
+    <string name="signup_button">Create account</string>
+    <string name="signup_switch_to_login">Already have an account? Log in</string>
+
+    <!-- Profile -->
+    <string name="profile">Profile</string>
+    <string name="profile_signed_in_as">Signed in as</string>
+    <string name="logout">Log out</string>
 </resources>

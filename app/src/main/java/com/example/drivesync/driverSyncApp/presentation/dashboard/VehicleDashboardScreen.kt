@@ -24,6 +24,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -69,6 +74,7 @@ private val SearchBarHeight = 56.dp
 @Composable
 fun VehicleDashboardScreen(
     onVehicleClick: (vehicleId: String) -> Unit,
+    onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VehicleListViewModel = hiltViewModel(),
 ) {
@@ -80,6 +86,7 @@ fun VehicleDashboardScreen(
         onVehicleClick = onVehicleClick,
         searchQuery = viewModel.searchQuery,
         onSearchQueryChange = viewModel::onSearchQueryChange,
+        onProfileClick = onProfileClick,
         modifier = modifier,
     )
 }
@@ -95,12 +102,14 @@ fun VehicleDashboardContent(
     onVehicleClick: (vehicleId: String) -> Unit,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
+    onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+      Box {
         // Fade only when the kind of state changes, not on every new instance.
         AnimatedContent(
             targetState = uiState,
@@ -132,6 +141,25 @@ fun VehicleDashboardContent(
                 }
             }
         }
+
+        // Account / logout, aligned with the "My vehicles" heading.
+        IconButton(
+            onClick = onProfileClick,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(
+                    top = innerPadding.calculateTopPadding() + 8.dp,
+                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current) + 4.dp,
+                ),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.AccountCircle,
+                contentDescription = stringResource(R.string.profile),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+      }
     }
 }
 
@@ -328,31 +356,31 @@ private val PreviewVehicles = listOf(
 @Preview(name = "Success – dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DashboardSuccessPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}, onProfileClick = {}) }
 }
 
 @Preview(name = "Tablet", showBackground = true, device = "spec:width=1280dp,height=800dp,dpi=240")
 @Composable
 private fun DashboardTabletPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}, onProfileClick = {}) }
 }
 
 @Preview(name = "Loading", showBackground = true)
 @Composable
 private fun DashboardLoadingPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Loading(), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Loading(), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}, onProfileClick = {}) }
 }
 
 @Preview(name = "Error", showBackground = true)
 @Composable
 private fun DashboardErrorPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Error("Couldn't reach server"), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Error("Couldn't reach server"), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}, onProfileClick = {}) }
 }
 
 @Preview(name = "Empty", showBackground = true)
 @Composable
 private fun DashboardEmptyPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(emptyList()), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(emptyList()), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}, onProfileClick = {}) }
 }
 
 // endregion
