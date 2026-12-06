@@ -22,17 +22,16 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +48,9 @@ import com.example.drivesync.driverSyncApp.presentation.dashboard.components.Das
 import com.example.drivesync.driverSyncApp.presentation.dashboard.components.ErrorView
 import com.example.drivesync.driverSyncApp.presentation.dashboard.components.VehicleCard
 import com.example.drivesync.driverSyncApp.presentation.dashboard.components.LoadingCard
+import com.example.drivesync.driverSyncApp.presentation.dashboard.components.NoSearchResults
+import com.example.drivesync.driverSyncApp.presentation.dashboard.components.SkeletonBlock
+import com.example.drivesync.driverSyncApp.presentation.dashboard.components.VehicleSearchBar
 import com.example.drivesync.ui.theme.DriveSyncTheme
 
 /** Cards never get narrower than this; wider screens get more columns. */
@@ -56,6 +58,7 @@ private val MinCardWidth = 300.dp
 private val ScreenGutter = 16.dp
 private val CardSpacing = 16.dp
 private const val SKELETON_CARD_COUNT = 4
+private val SearchBarHeight = 56.dp
 
 /**
  * Stateful entry point for the Vehicle Dashboard.
@@ -75,6 +78,8 @@ fun VehicleDashboardScreen(
         uiState = uiState,
         onRetry = viewModel::retry,
         onVehicleClick = onVehicleClick,
+        searchQuery = viewModel.searchQuery,
+        onSearchQueryChange = viewModel::onSearchQueryChange,
         modifier = modifier,
     )
 }
@@ -88,6 +93,8 @@ fun VehicleDashboardContent(
     uiState: UiState<List<VehicleListModel>>,
     onRetry: () -> Unit,
     onVehicleClick: (vehicleId: String) -> Unit,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -110,11 +117,14 @@ fun VehicleDashboardContent(
 
                 is UiState.Success -> {
                     val vehicles = state.data.orEmpty()
-                    if (vehicles.isEmpty()) {
+                    // An empty list with an active search means "no matches", not "no vehicles".
+                    if (vehicles.isEmpty() && searchQuery.isBlank()) {
                         MessageDashboard(contentPadding = innerPadding) { DashboardEmpty() }
                     } else {
                         VehicleGrid(
                             vehicles = vehicles,
+                            searchQuery = searchQuery,
+                            onSearchQueryChange = onSearchQueryChange,
                             contentPadding = innerPadding,
                             onVehicleClick = onVehicleClick,
                         )
@@ -127,43 +137,58 @@ fun VehicleDashboardContent(
 
 // region Screen sections
 
-/** Responsive list of vehicle cards: one column on phones, more on tablets and in landscape. */
+/**
+ * Search bar pinned at the top with a responsive grid of vehicle cards below it
+ * (one column on phones, more on tablets and in landscape). When nothing matches the
+ * search, a message replaces the cards.
+ */
 @Composable
 private fun VehicleGrid(
     vehicles: List<VehicleListModel>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
     contentPadding: PaddingValues,
     onVehicleClick: (vehicleId: String) -> Unit,
 ) {
-    val onlineCount = remember(vehicles) { vehicles.count { it.isOnline } }
-
-    DashboardGrid(
+    PinnedTopLayout(
         contentPadding = contentPadding,
-        header = {
-            DashboardHeader(
-                summary = stringResource(
-                    R.string.dashboard_summary,
-                    pluralStringResource(R.plurals.dashboard_vehicle_count, vehicles.size, vehicles.size),
-                    stringResource(R.string.dashboard_online_count, onlineCount),
-                )
+        top = { modifier ->
+            VehicleSearchBar(
+                query = searchQuery,
+                onQueryChange = onSearchQueryChange,
+                modifier = modifier,
             )
         },
     ) {
-        items(items = vehicles, key = { it.id }) { vehicle ->
-            VehicleCard(vehicle = vehicle, onClick = { onVehicleClick(vehicle.id) })
+        if (vehicles.isEmpty()) {
+            item(key = "noResults", span = { GridItemSpan(maxLineSpan) }, contentType = "noResults") {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    NoSearchResults(query = searchQuery)
+                }
+            }
+        } else {
+            items(items = vehicles, key = { it.id }, contentType = { "vehicle" }) { vehicle ->
+                VehicleCard(vehicle = vehicle, onClick = { onVehicleClick(vehicle.id) })
+            }
         }
     }
 }
 
-/** Same grid as the loaded state, filled with skeleton cards so the layout doesn't jump. */
+/** Same layout as the loaded state (search placeholder + skeleton cards), so nothing jumps. */
 @Composable
 private fun LoadingDashboard(contentPadding: PaddingValues) {
     val loadingDescription = stringResource(R.string.cd_loading)
 
-    DashboardGrid(
+    PinnedTopLayout(
         contentPadding = contentPadding,
         modifier = Modifier.semantics { contentDescription = loadingDescription },
         userScrollEnabled = false,
-        header = { DashboardHeader(summary = null) },
+        top = { modifier ->
+            SkeletonBlock(
+                modifier = modifier.height(SearchBarHeight),
+                shape = RoundedCornerShape(16.dp),
+            )
+        },
     ) {
         items(SKELETON_CARD_COUNT) { LoadingCard() }
     }
@@ -180,7 +205,7 @@ private fun MessageDashboard(
             .fillMaxSize()
             .padding(contentPadding.withExtra(horizontal = ScreenGutter, vertical = 0.dp)),
     ) {
-        DashboardHeader(summary = null, modifier = Modifier.padding(top = 8.dp))
+        DashboardHeader(modifier = Modifier.padding(top = 8.dp))
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -195,12 +220,9 @@ private fun MessageDashboard(
     }
 }
 
-/** Screen title with an optional fleet summary line, e.g. "20 vehicles · 12 online". */
+/** Screen title: "FLEET OVERVIEW / My vehicles". */
 @Composable
-private fun DashboardHeader(
-    summary: String?,
-    modifier: Modifier = Modifier,
-) {
+private fun DashboardHeader(modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(bottom = 8.dp)) {
         Text(
             text = stringResource(R.string.dashboard_overline).uppercase(),
@@ -213,38 +235,55 @@ private fun DashboardHeader(
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        if (summary != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = summary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 
-/** Shared adaptive-grid scaffold whose header scrolls with the content and spans every column. */
+/**
+ * The screen heading and a fixed element (the search bar) pinned at the top, above an
+ * adaptive grid that scrolls underneath, so search stays reachable however far the user
+ * has scrolled.
+ */
 @Composable
-private fun DashboardGrid(
+private fun PinnedTopLayout(
     contentPadding: PaddingValues,
-    header: @Composable () -> Unit,
+    top: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     userScrollEnabled: Boolean = true,
     content: LazyGridScope.() -> Unit,
 ) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = MinCardWidth),
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding.withExtra(horizontal = ScreenGutter, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(CardSpacing),
-        verticalArrangement = Arrangement.spacedBy(CardSpacing),
-        userScrollEnabled = userScrollEnabled,
-    ) {
-        item(key = "header", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
-            header()
-        }
-        content()
+    val layoutDirection = LocalLayoutDirection.current
+    val start = contentPadding.calculateStartPadding(layoutDirection) + ScreenGutter
+    val end = contentPadding.calculateEndPadding(layoutDirection) + ScreenGutter
+
+    Column(modifier = modifier.fillMaxSize()) {
+        DashboardHeader(
+            modifier = Modifier.padding(
+                start = start,
+                end = end,
+                top = contentPadding.calculateTopPadding() + 8.dp,
+            )
+        )
+        top(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = start, end = end, bottom = 8.dp)
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = MinCardWidth),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(
+                start = start,
+                end = end,
+                top = 8.dp,
+                bottom = contentPadding.calculateBottomPadding() + 8.dp,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(CardSpacing),
+            verticalArrangement = Arrangement.spacedBy(CardSpacing),
+            userScrollEnabled = userScrollEnabled,
+            content = content,
+        )
     }
 }
 
@@ -289,31 +328,31 @@ private val PreviewVehicles = listOf(
 @Preview(name = "Success – dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DashboardSuccessPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
 }
 
 @Preview(name = "Tablet", showBackground = true, device = "spec:width=1280dp,height=800dp,dpi=240")
 @Composable
 private fun DashboardTabletPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(PreviewVehicles), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
 }
 
 @Preview(name = "Loading", showBackground = true)
 @Composable
 private fun DashboardLoadingPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Loading(), onRetry = {}, onVehicleClick = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Loading(), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
 }
 
 @Preview(name = "Error", showBackground = true)
 @Composable
 private fun DashboardErrorPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Error("Couldn't reach server"), onRetry = {}, onVehicleClick = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Error("Couldn't reach server"), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
 }
 
 @Preview(name = "Empty", showBackground = true)
 @Composable
 private fun DashboardEmptyPreview() {
-    DriveSyncTheme { VehicleDashboardContent(UiState.Success(emptyList()), onRetry = {}, onVehicleClick = {}) }
+    DriveSyncTheme { VehicleDashboardContent(UiState.Success(emptyList()), onRetry = {}, onVehicleClick = {}, searchQuery = "", onSearchQueryChange = {}) }
 }
 
 // endregion

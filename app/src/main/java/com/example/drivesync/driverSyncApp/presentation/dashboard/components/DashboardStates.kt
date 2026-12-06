@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -105,6 +108,29 @@ fun DashboardEmpty(modifier: Modifier = Modifier) {
         glyph = {
             IconContainer(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 SteeringWheelGlyph(color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        },
+    )
+}
+
+/** Search state: vehicles exist, but none match the current query. */
+@Composable
+fun NoSearchResults(
+    query: String,
+    modifier: Modifier = Modifier,
+) {
+    MessageState(
+        modifier = modifier,
+        title = stringResource(R.string.search_empty_title),
+        message = stringResource(R.string.search_empty_message, query.trim()),
+        glyph = {
+            IconContainer(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(32.dp),
+                )
             }
         },
     )

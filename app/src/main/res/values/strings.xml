@@ -4,12 +4,12 @@
     <!-- Dashboard header -->
     <string name="dashboard_overline">Fleet overview</string>
     <string name="dashboard_title">My vehicles</string>
-    <plurals name="dashboard_vehicle_count">
-        <item quantity="one">%d vehicle</item>
-        <item quantity="other">%d vehicles</item>
-    </plurals>
-    <string name="dashboard_online_count">%d online</string>
-    <string name="dashboard_summary">%1$s · %2$s</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Search by name or model</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="search_empty_title">No matching vehicles</string>
+    <string name="search_empty_message">Nothing matches “%s”. Try a different name or model year.</string>
 
     <!-- Vehicle card -->
     <string name="status_online">Online</string>
