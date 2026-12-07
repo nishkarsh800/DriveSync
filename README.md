@@ -2,6 +2,12 @@
 
 An Android app for monitoring a fleet of electric vehicles. After signing in, users see every vehicle's photo, battery level, remaining range and online/offline status, can search the fleet, and can open any vehicle for full details such as current speed, odometer and when it last reported in.
 
+---
+<summary><h3> ➡️ Demo Video 📺 </h3></summary>
+
+https://github.com/user-attachments/assets/ff856dc7-632b-412a-a5c2-7cee029abbb3
+
+---
 ## About
 
 - **Sign in / sign up** with email and password (Firebase Authentication). Signed-in users go straight to the dashboard on the next launch; a profile screen shows the account and lets the user log out.
